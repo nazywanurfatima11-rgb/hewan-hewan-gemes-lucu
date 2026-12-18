@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Pawgether</title>
+<meta name="claude:search" content="Pawgether adalah game merawat hewan peliharaan untuk dua pemain. Pemain bergiliran memberi makan, bermain, memandikan, menidurkan, dan mengobati seekor jerapah pixel art di taman pastel dengan rumah pink, pohon sakura, dan kolam bebek. Mirip game pet virtual dan tamagotchi.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700&family=Quicksand:wght@600;700&display=swap">
+<style>
+:root{--bg:#FFF8F3;--pri:#F3A9C4;--sec:#CDB9ED;--bd:#EBC9D8;--tx:#735B6B;--tx2:#A48B9A;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:600 15px/1.45 Nunito,system-ui,sans-serif}
+.app{max-width:1180px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:240px minmax(0,1fr) 240px;grid-template-areas:"top top top" "left center right"}
+.top{grid-area:top;display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.left{grid-area:left}.center{grid-area:center}.right{grid-area:right}
+.card{background:#fff;border:2px solid var(--bd);border-radius:18px;padding:14px}
+.pl{display:flex;gap:12px;align-items:center;cursor:pointer;border-radius:24px;transition:box-shadow .2s,border-color .2s}
+.pl.on{border-color:var(--pri);box-shadow:0 0 0 4px #FFD6E5}
+.av{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font:600 22px Fredoka;color:#fff;background:#E58AAE;flex:none}
+#p1 .av{background:#9F86D6}
+.pi{flex:1;min-width:0}
+.nm{display:flex;justify-content:space-between;align-items:center;font:600 17px Fredoka;margin-bottom:4px}
+.lv{font:700 12px Quicksand;background:var(--bg);border-radius:99px;padding:1px 9px}
+.turn{display:none;font:700 11px Quicksand;color:#5A4354;background:#FFF0B8;border-radius:99px;padding:0 8px;margin-left:6px}
+.on .turn{display:inline}
+.bar{height:9px;border-radius:99px;background:#F6DCE8;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--pri);transition:width .4s}
+small{color:var(--tx2);font:700 12px Quicksand}
+.mid{text-align:center}
+h1{margin:0;font:600 30px Fredoka;letter-spacing:.5px}
+.wal{display:flex;gap:8px;justify-content:center;align-items:center;font:600 18px Fredoka;margin-top:2px}
+.coin{width:15px;height:15px;border-radius:4px;background:#FFF0B8;border:3px solid #F2D675}
+.hrt{color:var(--pri);margin-left:8px}
+h2{font:600 16px Fredoka;margin:0 0 8px}
+ul{list-style:none;margin:0 0 16px;padding:0}
+li{margin-bottom:10px;font-size:13px}
+.qt{display:flex;justify-content:space-between;margin-bottom:3px}
+.done .bar i{background:#8FD1AE}
+.done .qt span{color:var(--tx2)}
+#log li{background:var(--bg);border-radius:12px;padding:6px 10px;font-size:12px;margin-bottom:6px}
+#log li.gift{background:#FFF0B8}
+canvas{width:100%;height:auto;display:block;border:3px solid var(--bd);border-radius:22px;image-rendering:pixelated;background:#C9E5F7;cursor:pointer;touch-action:manipulation}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}
+button{font:700 14px Quicksand;border:0;border-radius:14px;padding:10px 16px;background:var(--sec);color:#4F3A4A;cursor:pointer;transition:transform .1s}
+button.p{background:var(--pri)}
+button:hover{transform:translateY(-1px)}
+button:active{transform:translateY(1px)}
+button:focus-visible,.pl:focus-visible{outline:3px solid var(--tx);outline-offset:2px}
+.hint{text-align:center;color:var(--tx2);font:600 12px Quicksand;margin:8px 0 0}
+.row{display:grid;grid-template-columns:62px 1fr 28px;gap:8px;align-items:center;margin-bottom:9px;font:700 12px Quicksand}
+.row em{font-style:normal;color:var(--tx2);text-align:right}
+#mood{font:600 20px Fredoka;margin:0 0 2px}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "center" "left" "right"}}
+@media(max-width:640px){.top{grid-template-columns:1fr 1fr}.mid{grid-column:1/-1;order:-1}.av{width:38px;height:38px}.pl{padding:10px;gap:8px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="top">
+ <section class="card pl" id="p0" tabindex="0"><div class="av">L</div><div class="pi"><div class="nm"><span>Luna<span class="turn">giliran</span></span><span class="lv" id="l0"></span></div><div class="bar"><i id="x0"></i></div><small id="t0"></small></div></section>
+ <section class="mid"><h1>Pawgether</h1><div class="wal"><span class="coin"></span><b id="coins">0</b><span class="hrt">♥</span><b id="hearts">0</b></div></section>
+ <section class="card pl" id="p1" tabindex="0"><div class="av">M</div><div class="pi"><div class="nm"><span>Miko<span class="turn">giliran</span></span><span class="lv" id="l1"></span></div><div class="bar"><i id="x1"></i></div><small id="t1"></small></div></section>
+</header>
+<aside class="card left"><h2>Misi harian</h2><ul id="quests"></ul><h2>Kabar hadiah</h2><ul id="log"><li>Selamat datang! Rawat Jelly bersama-sama.</li></ul></aside>
+<section class="center">
+ <canvas id="cv" width="320" height="200" aria-label="Taman Pawgether dengan jerapah bernama Jelly"></canvas>
+ <div class="acts">
+  <button class="p" data-a="feed">Beri makan (2 koin)</button>
+  <button class="p" data-a="play">Main bareng</button>
+  <button data-a="bath">Mandi</button>
+  <button data-a="sleep">Tidur</button>
+  <button data-a="heal">Periksa dokter (6 koin)</button>
+ </div>
+ <p class="hint">Klik Jelly untuk mengelus, rumah atau rumah hewan untuk tidur, perosotan untuk main, kotak surat untuk cek surat. Setiap aksi bergantian antara Luna dan Miko.</p>
+</section>
+<aside class="card right"><h2>Jelly si jerapah</h2><p id="mood"></p><small id="moodsub"></small><div id="bars" style="margin:14px 0 18px"></div><h2>Level pasangan</h2><div class="nm"><span id="cl"></span><small id="ct"></small></div><div class="bar"><i id="cx"></i></div></aside>
+</main>
+<script>
+const $=s=>document.querySelector(s),cv=$('#cv'),x=cv.getContext('2d');x.imageSmoothingEnabled=false;
+const W=320,H=200,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C={pink:'#F8B8D0',milk:'#F6DCE8',baby:'#FFD6E5',lav:'#DCD2F5',blue:'#C9E5F7',butter:'#FFF0B8',cream:'#FFF8EB',mint:'#CDEBD8',peach:'#FFD9C7',btn:'#F3A9C4',bord:'#EBC9D8',tx:'#735B6B',tx2:'#A48B9A',car:'#C99A6B',wood:'#B98C73',w:'#FFFFFF'};
+const R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)};
+const P=(p,a,b,c)=>p.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch=='#')R(a+i,b+j,1,1,c)}));
+const HEART=['.#.#.','#####','.###.','..#..'],PLUS=['.#.','###','.#.'];
+const blob=(cx,cy,rx,ry,c)=>{for(let j=-ry;j<=ry;j++){const w=Math.round(rx*Math.sqrt(1-j*j/(ry*ry)));R(cx-w,cy+j,w*2,1,c)}};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const Q=[['feed','Beri makan 2 kali',2,10,1],['play','Main bareng 2 kali',2,10,1],['bath','Mandikan 1 kali',1,8,1],['pet','Elus Jelly 5 kali',5,5,2]];
+const BARS=[['hunger','Kenyang','#FFB89A'],['happy','Bahagia','#F3A9C4'],['energy','Energi','#F2D675'],['hyg','Bersih','#9CCBEA'],['health','Sehat','#8FD1AE']];
+let S={coins:20,hearts:3,xp:[0,0],cur:0,st:{hunger:70,happy:70,energy:70,hyg:70,health:90},q:{feed:0,play:0,bath:0,pet:0},day:''};
+try{const o=JSON.parse(localStorage.getItem('pawgether'));if(o)S=Object.assign(S,o)}catch(e){}
+const today=new Date().toDateString();if(S.day!==today){S.day=today;S.q={feed:0,play:0,bath:0,pet:0}}
+const save=()=>{try{localStorage.setItem('pawgether',JSON.stringify(S))}catch(e){}};
+const NAMES=['Luna','Miko'],lv=v=>Math.floor(v/60)+1;
+let T=0,last=0,parts=[],mailT=0,pet={x:130,y:150,tx:130,ty:150,dir:1,state:'idle',until:0,next:2,after:null};
+const spawn=(t,a,b,vx,vy,life,c)=>parts.push({t,x:a,y:b,vx,vy,life,c});
+const setSt=(s,d)=>{pet.state=s;pet.until=T+d};
+function go(a,b,after){pet.tx=Math.max(24,Math.min(300,a));pet.ty=Math.max(122,Math.min(180,b));pet.after=after||null;if(pet.state!=='sleep')pet.state='walk'}
+function log(m,c){const u=$('#log'),l=document.createElement('li');l.textContent=m;if(c)l.className=c;u.prepend(l);while(u.children.length>4)u.lastChild.remove()}
+
+function act(k){
+ const s=S.st;
+ if(k=='feed'){if(S.coins<2)return log('Koin belum cukup untuk makanan. Selesaikan misi dulu.');S.coins-=2;s.hunger+=32;setSt('eat',2.6)}
+ if(k=='play'){if(s.energy<12)return log('Jelly terlalu lelah. Ajak tidur dulu.');s.happy+=28;s.energy-=12;s.hunger-=5;S.coins+=1;setSt('happy',2.6)}
+ if(k=='sleep'){s.energy+=45;setSt('sleep',4)}
+ if(k=='bath'){s.hyg+=40;setSt('bath',2.6)}
+ if(k=='heal'){if(S.coins<6)return log('Koin belum cukup untuk dokter.');S.coins-=6;s.health+=35;setSt('heal',2.4)}
+ if(k=='pet'){s.happy+=4;setSt('happy',1.4)}
+ if(k=='play'||k=='pet')for(let i=0;i<4;i++)spawn('heart',pet.x+rnd(-8,8),pet.y-40,rnd(-6,6),-rnd(14,22),1.6);
+ const before=lv(S.xp[S.cur]);S.xp[S.cur]+=k=='pet'?3:10;
+ if(lv(S.xp[S.cur])>before)log(NAMES[S.cur]+' naik ke Lv '+lv(S.xp[S.cur])+'!','gift');
+ const q=Q.find(a=>a[0]==k);
+ if(q&&S.q[k]<q[2]){S.q[k]++;if(S.q[k]==q[2]){S.coins+=q[3];S.hearts+=q[4];log('Misi selesai: '+q[1]+'. Dapat '+q[3]+' koin dan '+q[4]+' hati.','gift')}}
+ if(k!=='pet')S.cur=1-S.cur;
+ ui();save();
+}
+function ui(){
+ [0,1].forEach(i=>{$('#l'+i).textContent='Lv '+lv(S.xp[i]);$('#x'+i).style.width=S.xp[i]%60/60*100+'%';$('#t'+i).textContent=S.xp[i]%60+'/60 XP';$('#p'+i).classList.toggle('on',S.cur==i)});
+ $('#coins').textContent=S.coins;$('#hearts').textContent=S.hearts;
+ $('#quests').innerHTML=Q.map(([k,t,n,c,h])=>{const v=S.q[k];return `<li class="${v>=n?'done':''}"><div class="qt"><span>${t}</span><small>${v}/${n}</small></div><div class="bar"><i style="width:${v/n*100}%"></i></div><small>Hadiah ${c} koin dan ${h} hati</small></li>`}).join('');
+ bars();
+}
+function bars(){
+ const s=S.st,b=$('#bars');
+ if(!b.children.length)b.innerHTML=BARS.map(([k,n,c])=>`<div class="row"><span>${n}</span><div class="bar"><i id="b-${k}" style="background:${c}"></i></div><em id="v-${k}"></em></div>`).join('');
+ BARS.forEach(([k])=>{$('#b-'+k).style.width=s[k]+'%';$('#v-'+k).textContent=Math.round(s[k])});
+ const a=avg(),m=a>=80?'Senang sekali':a>=60?'Nyaman':a>=40?'Biasa saja':a>=20?'Murung':'Butuh bantuan';
+ $('#mood').textContent=m;$('#moodsub').textContent=pet.state=='sleep'?'Sedang tidur nyenyak':'Rata-rata kondisi '+Math.round(a)+'%';
+ const t=S.xp[0]+S.xp[1];$('#cl').textContent='Lv '+(Math.floor(t/100)+1);$('#ct').textContent=t%100+'/100 XP';$('#cx').style.width=t%100+'%';
+}
+const avg=()=>BARS.reduce((a,b)=>a+S.st[b[0]],0)/5;
+
+function update(dt){
+ T+=dt;const s=S.st,sl=pet.state=='sleep';
+ s.hunger-=dt*.3;s.happy-=dt*.22;s.energy+=sl?dt*3:-dt*.18;s.hyg-=dt*.18;
+ s.health+=['hunger','happy','energy','hyg'].some(k=>s[k]<25)?-dt*.3:dt*.04;
+ for(const k in s)s[k]=Math.max(0,Math.min(100,s[k]));
+ if(pet.state=='walk'){
+  const dx=pet.tx-pet.x,dy=pet.ty-pet.y,d=Math.hypot(dx,dy);
+  if(d<1.5){pet.state='idle';pet.next=T+rnd(2,5);if(pet.after){const a=pet.after;pet.after=null;act(a)}}
+  else{const v=Math.min(24*dt,d);pet.x+=dx/d*v;pet.y+=dy/d*v;if(Math.abs(dx)>.5)pet.dir=dx>0?1:-1}
+ }else if(pet.state!=='idle'&&T>pet.until)pet.state='idle';
+ else if(pet.state=='idle'&&T>pet.next){let a,b;do{a=rnd(30,290);b=rnd(124,178)}while(a>92&&a<166&&b>146&&b<178);go(a,b)}
+ if(pet.state=='bath'&&Math.random()<dt*8)spawn('bub',pet.x+rnd(-12,12),pet.y-rnd(8,36),rnd(-3,3),-rnd(6,12),1.4);
+ if(pet.state=='heal'&&Math.random()<dt*6)spawn('plus',pet.x+rnd(-10,10),pet.y-rnd(10,40),0,-12,1.3);
+ if(pet.state=='eat'&&Math.random()<dt*6)spawn('crumb',pet.x+pet.dir*16,pet.y-24,pet.dir*rnd(2,6),rnd(6,14),.7);
+ if(Math.random()<dt*2)spawn('petal',rnd(228,274),rnd(55,75),rnd(-4,4),rnd(8,14),9);
+ parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});parts=parts.filter(p=>p.life>0);
+}
+
+const TUFT=[...Array(46)].map((_,i)=>[(i*67)%316,108+(i*29)%88]);
+const FL=[...Array(16)].map((_,i)=>[10+i*19+(i*7)%9,176+(i*5)%13,[C.pink,C.lav,C.butter,C.baby,C.blue][i%5]]).concat([...Array(7)].map((_,i)=>[26+i*8,115,[C.baby,C.butter,C.lav][i%3]]));
+function flower(f,i){const sw=RM?0:Math.sin(T*2+i)*1.3;R(f[0],f[1],1,6,'#8FC7A5');R(f[0]-1+sw,f[1]-2,3,3,f[2]);R(f[0]+sw,f[1]-1,1,1,f[2]==C.butter?C.btn:C.butter)}
+function mush(a,b){R(a-3,b-4,7,4,C.btn);R(a-2,b-5,5,1,C.btn);R(a-2,b-3,1,1,C.cream);R(a+1,b-4,1,1,C.cream);R(a-1,b,3,3,C.cream)}
+
+function scene(){
+ R(0,0,W,40,'#C9E5F7');R(0,40,W,40,'#D8EDF8');R(0,80,W,26,'#E9F4FA');
+ [[40,16,6],[170,30,4],[270,12,5]].forEach(([a,b,v],i)=>{const cx=((a+T*v)%380)-30;R(cx,b,26,6,C.w);R(cx+4,b-3,14,4,C.w);R(cx+14,b-2,10,3,C.w)});
+ R(0,104,W,96,C.mint);for(let y=112;y<200;y+=16)R(0,y,W,6,'#C3E5D0');
+ TUFT.forEach(t=>R(t[0],t[1],1,2,'#B2DABF'));
+ for(let i=0;i<46;i++)R(i*7,100,5,16,C.w),R(i*7+4,100,1,16,'#F3E5EC'),R(i*7+1,98,3,2,C.w),R(i*7+2,97,1,1,C.w);
+ R(0,104,W,2,'#F3E5EC');R(0,111,W,2,'#F3E5EC');
+ // pohon sakura
+ R(246,66,9,46,C.wood);R(246,66,3,46,'#A57B63');R(222,80,26,3,C.wood);
+ blob(250,52,26,17,C.pink);blob(236,60,16,11,C.baby);blob(266,58,15,10,C.baby);blob(250,44,14,9,C.milk);
+ [[240,48],[258,56],[270,60],[232,62],[252,40]].forEach(a=>R(a[0],a[1],2,2,C.btn));
+ const sa=RM?0:Math.sin(T*1.6)*.35,ex=[229,241].map(b=>{for(let i=0;i<26;i++)R(b+Math.sin(sa)*i,83+Math.cos(sa)*i,1,1,'#A57B63');return b+Math.sin(sa)*26});
+ R(ex[0]-1,83+Math.cos(sa)*26,14,3,C.car);
+ // rumah pink
+ for(let i=0;i<14;i++){const w=12+i*4;R(50-w/2,62+i,w,1,i%7==6?'#E58AAE':C.btn)}
+ R(66,56,6,10,C.peach);R(24,76,52,36,C.pink);R(24,108,52,4,'#EBA3C0');
+ [30,61].forEach(a=>{R(a-1,83,11,11,C.cream);R(a,84,9,9,C.blue);R(a+4,84,1,9,C.cream);R(a,88,9,1,C.cream)});
+ R(44,92,12,20,C.cream);R(46,90,8,2,C.cream);P(HEART,47,96,C.btn);R(53,103,1,1,C.car);R(42,112,16,2,'#F3E5EC');
+ // kotak surat
+ R(101,122,2,16,C.wood);R(95,114,14,9,C.btn);P(HEART,99,116,C.cream);R(109,111,2,6,C.butter);
+ // rumah hewan
+ R(270,136,30,16,C.peach);R(270,148,30,4,'#F3C5B3');
+ for(let i=0;i<12;i++){const w=8+i*3;R(285-w/2,124+i,w,1,C.btn)}
+ P(HEART,283,129,C.cream);R(279,140,12,12,C.tx2);R(280,139,10,1,C.tx2);R(262,150,6,3,C.lav);R(263,149,4,1,'#FFB89A');
+ // taman bermain
+ R(190,126,2,22,C.wood);R(196,126,2,22,C.wood);[131,137,143].forEach(y=>R(190,y,8,1,C.wood));R(188,124,12,3,C.car);
+ for(let i=0;i<24;i++)R(200+i,125+Math.round(i*.9),3,3,C.pink);R(222,147,5,2,C.btn);
+ R(228,152,22,6,C.peach);R(228,152,22,1,C.bord);
+ // kolam dan bebek
+ blob(128,162,36,12,'#B7D9EE');blob(128,162,33,10,C.blue);
+ const rp=RM?0:Math.floor(T*2)%2;R(110+rp,158,8,1,C.cream);R(140-rp,164,10,1,C.cream);
+ [0,1].forEach(i=>{const dx=Math.sin(T*.5+i*2)*20,dr=Math.cos(T*.5+i*2)>0?1:-1,d=116+i*14+dx,y=159+i*4;
+  R(d,y,7,4,C.butter);R(d+(dr>0?1:3),y+1,3,2,'#F6DCA0');R(d+(dr>0?5:-1),y-3,4,4,C.butter);R(d+(dr>0?9:-3),y-1,2,2,'#F6B08A');R(d+(dr>0?7:0),y-2,1,1,C.tx)});
+ mush(30,150);mush(178,178);mush(300,164);
+ FL.forEach((f,i)=>f[1]<186&&flower(f,i));
+}
+function giraffe(){
+ const p=pet,st=p.state,jump=st=='happy'?-Math.abs(Math.sin(T*9))*5:0,bob=st=='idle'?Math.sin(T*3)*.6:0;
+ R(p.x-12,p.y-1,26,3,'rgba(115,91,107,.16)');
+ x.save();x.translate(Math.round(p.x),Math.round(p.y+jump+bob)-30);if(p.dir<0)x.scale(-1,1);
+ const cr=C.butter,ca=C.car,eat=st=='eat',nt=eat?9:3,hx=eat?12:8,hy=nt-6;
+ [-9,-5,3,7].forEach((lx,i)=>{const l=st=='walk'&&Math.sin(T*12+(i%2)*Math.PI)>0?2:0;R(lx,25,3,5-l,cr);R(lx,29-l,3,1,ca)});
+ R(-14,17,2,6,cr);R(-15,22,3,3,ca);
+ R(-10,14,21,13,cr);R(-11,15,23,11,cr);R(-8,17,4,4,ca);R(-1,20,4,3,ca);R(5,16,3,4,ca);R(-9,22,3,2,ca);
+ R(7,nt,6,16-nt,cr);if(!eat)R(8,nt+3,2,3,ca);
+ R(hx,hy,11,8,cr);R(hx+9,hy+3,4,5,cr);R(hx+12,hy+4,1,2,ca);
+ R(hx+2,hy-2,2,2,ca);R(hx+1,hy-4,4,2,'#9C7048');R(hx+6,hy-2,2,2,ca);R(hx+6,hy-4,4,2,'#9C7048');
+ R(hx-2,hy+1,3,3,cr);R(hx-1,hy+2,1,2,C.pink);
+ const blink=st=='idle'&&T%4<.12;
+ if(st=='sleep'||blink)R(hx+5,hy+3,3,1,C.tx);
+ else if(st=='happy'||st=='bath'){R(hx+5,hy+3,1,1,C.tx);R(hx+6,hy+2,1,1,C.tx);R(hx+7,hy+3,1,1,C.tx)}
+ else{R(hx+5,hy+2,3,3,C.tx);R(hx+6,hy+2,1,1,C.w);R(hx+5,hy+4,1,1,C.w)}
+ P(['#.#','###','.#.'],hx+3,hy+5,C.btn);R(hx+10,hy+7,2,1,'#E58AAE');
+ if(eat){R(hx+12,hy+6+(Math.sin(T*14)>0?1:0),3,2,'#9CD3B0')}
+ x.restore();
+ if(st=='sleep'){x.font='700 8px Fredoka,sans-serif';x.fillStyle=C.tx2;[0,1].forEach(i=>x.fillText('z',p.x+p.dir*12+i*5,p.y-46-((T*6+i*6)%12)))}
+}
+function bubble(){
+ if(pet.state!=='idle'&&pet.state!=='walk')return;
+ const s=S.st,m=[['hunger','lapar'],['happy','bosan'],['energy','ngantuk'],['hyg','kotor'],['health','lemas']],w=m.reduce((a,b)=>s[b[0]]<s[a[0]]?b:a);
+ let t=null;if(s[w[0]]<45)t=w[1];else if(avg()<75)return;
+ x.font='700 7px Quicksand,sans-serif';
+ const bw=t?Math.ceil(x.measureText(t).width)+8:13,bx=pet.x+pet.dir*14,by=pet.y-50+Math.sin(T*3);
+ R(bx-bw/2,by-11,bw,11,C.bord);R(bx-bw/2+1,by-10,bw-2,9,C.w);R(bx-1,by,3,2,C.bord);R(bx,by-1,1,1,C.w);
+ if(t){x.fillStyle=C.tx;x.fillText(t,Math.round(bx-bw/2+4),Math.round(by-3))}else P(HEART,bx-2,by-8,C.btn);
+}
+function fx(){
+ FL.forEach((f,i)=>f[1]>=186&&flower(f,i));
+ [[C.lav,0],[C.pink,2],[C.butter,4]].forEach(([c,o],i)=>{const bx=60+i*90+Math.sin(T*.7+o)*50,by=64+i*14+Math.sin(T*1.3+o)*12,w=Math.sin(T*14+i)>0?3:1;R(bx,by,1,2,C.tx);R(bx-w,by-1,w,2,c);R(bx+1,by-1,w,2,c)});
+ for(let i=0;i<12;i++){const y=((((i*37)%140)-T*(3+i%3*2))%150+150)%150+8;if(Math.sin(T*3+i)>.2)P(PLUS,(i*53)%316,y,i%2?C.cream:C.butter)}
+ parts.forEach(p=>{const a=Math.round(p.x),b=Math.round(p.y);
+  if(p.t=='heart')P(HEART,a,b,C.btn);
+  else if(p.t=='plus')P(PLUS,a,b,C.btn);
+  else if(p.t=='bub'){R(a,b-1,3,1,C.w);R(a,b+1,3,1,C.w);R(a-1,b,1,2,C.w);R(a+3,b,1,2,C.w)}
+  else if(p.t=='crumb')R(a,b,2,2,'#9CD3B0');
+  else R(a+Math.sin(T*2+p.life)*2,b,2,1,C.pink)});
+ bubble();
+ const wy=a=>12+12*Math.sin((a%160)/160*Math.PI);
+ for(let a=0;a<W;a++)R(a,wy(a),1,1,'rgba(164,139,154,.7)');
+ for(let i=1;i<16;i++){const a=i*20,on=Math.sin(T*3+i)>-.3,c=[C.pink,C.butter,C.blue,C.lav,C.mint][i%5];if(on)R(a-2,wy(a)-1,5,6,'rgba(255,248,235,.45)');R(a-1,wy(a)+1,3,4,c)}
+}
+function frame(ms){const dt=Math.min(.05,(ms-last)/1000||0);last=ms;update(dt);scene();giraffe();fx();requestAnimationFrame(frame)}
+
+cv.addEventListener('click',e=>{
+ const r=cv.getBoundingClientRect(),lx=(e.clientX-r.left)/r.width*W,ly=(e.clientY-r.top)/r.height*H,hit=(a,b,c,d)=>lx>=a&&lx<=b&&ly>=c&&ly<=d;
+ if(hit(pet.x-14,pet.x+14,pet.y-48,pet.y+2))act('pet');
+ else if(hit(18,84,58,114))go(60,126,'sleep');
+ else if(hit(266,304,122,154))go(285,156,'sleep');
+ else if(hit(186,252,120,160))go(215,158,'play');
+ else if(hit(92,112,108,140)){if(T-mailT>20){mailT=T;S.hearts++;log('Ada surat manis di kotak surat. Dapat 1 hati.','gift');for(let i=0;i<4;i++)spawn('heart',104+rnd(-6,6),108,rnd(-5,5),-rnd(12,20),1.6);ui();save()}else log('Kotak surat masih kosong. Cek lagi nanti.')}
+ else if(hit(94,164,148,176)){spawn('plus',128,150,0,-10,1.2);log('Bebek di kolam menyapa Jelly. Kwek!')}
+ else go(lx,ly+0);
+});
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a));
+[0,1].forEach(i=>{const c=$('#p'+i);const f=()=>{S.cur=i;ui()};c.onclick=f;c.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();f()}}});
+setInterval(bars,500);setInterval(save,4000);
+ui();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
